@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>StockLens on Base — Tokenized-stock research agent</title>
+<style>
+  * { box-sizing: border-box; }
+  body { font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; margin: 0; background: #0b1220; color: #e6edf3; line-height: 1.55; }
+  header { padding: 28px 18px 18px; max-width: 960px; margin: 0 auto; }
+  h1 { margin: 0 0 4px; font-size: 1.9rem; }
+  h1 span { color: #58a6ff; }
+  .tagline { color: #9aa7b8; margin: 0; }
+  main { max-width: 960px; margin: 0 auto; padding: 0 18px 40px; }
+  .card { background: #111c2e; border: 1px solid #22314a; border-radius: 12px; padding: 16px; margin: 18px 0; }
+  .warn { background: #2a1f0d; border-color: #6b4d12; color: #ffd9a0; }
+  .warn strong { color: #ffbf47; }
+  h2 { font-size: 1.25rem; margin: 0 0 10px; }
+  .meta { color: #9aa7b8; font-size: 0.9rem; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+  th, td { padding: 9px 8px; text-align: right; border-bottom: 1px solid #22314a; white-space: nowrap; }
+  th:first-child, td:first-child { text-align: left; }
+  th { color: #9aa7b8; font-weight: 600; }
+  .pos { color: #3fb950; }
+  .neg { color: #f47067; }
+  .gap-big { color: #ffbf47; font-weight: 700; }
+  .scroll { overflow-x: auto; }
+  .briefing p { margin: 0 0 12px; }
+  .briefing h3 { margin: 0 0 6px; font-size: 1.15rem; }
+  .briefing ul { margin: 8px 0; padding-left: 20px; }
+  .briefing li { margin-bottom: 4px; font-size: 0.92rem; color: #c6d0dc; }
+  .sources { font-size: 0.85rem; color: #9aa7b8; }
+  .sources a { color: #58a6ff; }
+  footer { max-width: 960px; margin: 0 auto; padding: 0 18px 30px; color: #7d8aa0; font-size: 0.85rem; }
+  @media (max-width: 640px) {
+    h1 { font-size: 1.5rem; }
+    table { font-size: 0.85rem; }
+    th, td { padding: 7px 5px; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <h1>StockLens <span>on Base</span></h1>
+  <p class="tagline">A research agent for tokenized stocks on Base. It reads live on-chain data, measures each token against its Chainlink NAV, and publishes dated, sourced briefings. Research only — not investment advice.</p>
+</header>
+<main>
+  <div class="card warn">
+    <strong>Weekend staleness warning — Saturday 5 Dec 2026.</strong>
+    Chainlink NAV feeds run 24/5 and carry Friday's close through the weekend. Every NAV below was last updated on Friday 4 Dec evening / Saturday 5 Dec early UTC, while DEX prices below are live Saturday-morning prices. Gaps therefore partly reflect stale NAVs, not live mispricing — the agent flags this on every reading.
+  </div>
+
+  <div class="card">
+    <h2>NAV gaps — 10 headline Coinbase tokens</h2>
+    <p class="meta">DEX prices: DexScreener (Aerodrome, Base) · NAV: Coinbase Tokenized Stocks API · Fetched 5 Dec 2026, 05:08 UTC · Gap = (DEX − NAV) ÷ NAV</p>
+    <div class="scroll">
+    <table>
+      <thead>
+        <tr><th>Token</th><th>DEX price</th><th>NAV</th><th>Gap</th><th>24h</th><th>24h volume</th><th>NAV updated (UTC)</th></tr>
+      </thead>
+      <tbody>
+        <tr><td><strong>SNDKc</strong></td><td>$809.33</td><td>$789.96</td><td class="gap-big">+2.452%</td><td class="pos">+5.05%</td><td>$22.80M</td><td>2026-12-05 00:18</td></tr>
+        <tr><td><strong>METAc</strong></td><td>$622.66</td><td>$617.81</td><td class="pos">+0.785%</td><td class="pos">+0.68%</td><td>$10.93M</td><td>2026-12-05 00:16</td></tr>
+        <tr><td><strong>TSLAc</strong></td><td>$409.03</td><td>$405.88</td><td class="pos">+0.774%</td><td class="neg">−1.33%</td><td>$5.32M</td><td>2026-12-04 23:10</td></tr>
+        <tr><td><strong>SPCXc</strong></td><td>$131.34</td><td>$130.41</td><td class="pos">+0.713%</td><td class="neg">−3.40%</td><td>$8.84M</td><td>2026-12-05 00:51</td></tr>
+        <tr><td><strong>GOOGLc</strong></td><td>$283.69</td><td>$282.32</td><td class="pos">+0.487%</td><td class="neg">−1.16%</td><td>$14.04M</td><td>2026-12-04 23:08</td></tr>
+        <tr><td><strong>NVDAc</strong></td><td>$134.60</td><td>$134.08</td><td class="pos">+0.388%</td><td class="neg">−6.94%</td><td>$28.88M</td><td>2026-12-04 23:01</td></tr>
+        <tr><td><strong>AMZNc</strong></td><td>$253.41</td><td>$252.44</td><td class="pos">+0.384%</td><td class="neg">−0.70%</td><td>$11.92M</td><td>2026-12-05 00:11</td></tr>
+        <tr><td><strong>AAPLc</strong></td><td>$347.22</td><td>$346.13</td><td class="pos">+0.314%</td><td class="pos">+0.60%</td><td>$6.31M</td><td>2026-12-04 18:49</td></tr>
+        <tr><td><strong>MSFTc</strong></td><td>$448.77</td><td>$447.86</td><td class="pos">+0.204%</td><td class="neg">−2.54%</td><td>$4.66M</td><td>2026-12-04 23:53</td></tr>
+        <tr><td><strong>MSTRc</strong></td><td>$61.21</td><td>$61.11</td><td class="pos">+0.172%</td><td class="neg">−12.51%</td><td>$8.31M</td><td>2026-12-05 00:59</td></tr>
+      </tbody>
+    </table>
+    </div>
+    <p class="meta">All ten tokens trade above NAV this morning — consistent with stale Friday NAVs against live weekend DEX prices. Only SNDKc is above 1%.</p>
+  </div>
+
+  <div class="card briefing">
+    <h2>Latest briefing</h2>
+    <h3>Briefing 01 — SNDKc is trading 2.45% above its NAV, and the gap is mostly a stale Friday feed</h3>
+    <p class="meta">Saturday 5 December 2026, 05:08 UTC · Token: SNDKc — Coinbase's tokenized SanDisk, on Base</p>
+    <p>SNDKc traded at $809.33 on Aerodrome at 05:08 UTC on Saturday 5 December, 2.45% above its Chainlink NAV of $789.96 — the widest gap among the ten headline Coinbase stock tokens. The token also rose 5.05% in 24 hours on $22.8M of volume.</p>
+    <p>The gap is a timing artefact, not a mispricing. One SNDKc token redeems for 8 shares after SanDisk's 8-for-1 forward stock split (effective 19 November 2026, SEC Form 8-K), so the NAV implies $98.75 a share — but SanDisk closed Friday at $102.46, up 1.32%. The Chainlink feed runs 24/5 and its latest value was published at 00:18 UTC, yet it still carries an earlier round; the DEX, trading around the clock, has already moved on.</p>
+    <p>Friday's news explains the move. SK Hynix cancelled a planned $45 billion NAND plant in New York — good for SanDisk, since less future supply keeps margins high for longer (Motley Fool, 4 Dec 2026). Goldman Sachs cut its price target to $180 but reiterated a Buy rating, and Kioxia filed for a U.S. listing (Motley Fool, 4 Dec 2026). A day earlier, CEO David Goeckeler told the UBS technology conference that data-centre NAND demand keeps soaring and hyperscaler agreements already cover about half of 2027 production (Motley Fool, 4 Dec 2026).</p>
+    <p>Bottom line: the token is tracking Friday's close; the NAV should catch up when feeds resume on Monday. Watch whether the gap closes from the NAV side or the DEX side.</p>
+    <p class="sources">Sources: DEX price, 24h change and volume — DexScreener, Aerodrome, 5 Dec 2026 05:08 UTC · NAV $789.96, updated 2026-12-05T00:18:44Z, multiplier 8 — Coinbase Tokenized Stocks API · 8-for-1 split — SEC Form 8-K, 19 Nov 2026 · SK Hynix plant cancellation; Friday close $102.46 (+1.32%); Goldman target $180, Buy reiterated; Kioxia listing; CEO UBS remarks — Motley Fool, 4 Dec 2026 · <a href="briefings/2026-12-05-briefing-01-sndkc.md">Full briefing with sources</a></p>
+  </div>
+
+  <div class="card">
+    <h2>How it works</h2>
+    <p>1. <strong>Read:</strong> the agent pulls the full token list from Coinbase's public Tokenized Stocks API (478 tokens as of 5 Dec 2026) and live DEX prices from DexScreener — both free, no keys, read-only.</p>
+    <p>2. <strong>Measure:</strong> for each headline token it computes the NAV gap — DEX price vs the Chainlink NAV — and flags weekend staleness, because NAV feeds run 24/5 while DEX prices run 24/7.</p>
+    <p>3. <strong>Research:</strong> the largest gap gets a briefing built from dated, sourced facts about the underlying stock — no invented numbers, every figure traced to a fetch.</p>
+    <p class="meta">Built for Base Stocks Maxxing Season, Agentic Stock Finance track. Submissions close 12 Dec 2026, 23:59 UTC. No transactions, no wallets, no custody — this agent only reads and writes.</p>
+  </div>
+</main>
+<footer>
+  StockLens on Base · Base Stocks Maxxing Season entry · Data: Coinbase Tokenized Stocks API, DexScreener · Research only. Not investment advice, not a recommendation to buy or sell.
+</footer>
+</body>
+</html>
